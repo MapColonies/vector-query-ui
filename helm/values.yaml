@@ -31,7 +31,6 @@ env:
   nodeEnv: "production"
   # how long the page waits for a service before giving up; 0 waits indefinitely
   requestTimeoutSeconds: 120
-  direct: true
 
   api:
     baseUrl: ""
@@ -78,6 +77,15 @@ env:
 
   history:
     enabled: true
+    # WFS serving the history layers; empty reuses the queried WFS and its key
+    url: ""
+    apiKey: ""
+    apiKeyHeader: "x-api-key"
+    version: ""
+    # GeoServer workspace of the history layers; empty means wfs.featurePrefix
+    workspace: ""
+    maxVersions: 200
+    # appended to the queried layer: buildings_polygon -> buildings_polygon_versioned
     versionedSuffix: "_versioned"
     validFromProperty: "valid_from"
     validToProperty: "valid_to"

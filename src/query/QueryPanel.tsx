@@ -120,6 +120,7 @@ export default function QueryPanel({
     setSelectedPropName('');
     setValue('');
     setDetailError(null);
+    setDetailLoading(false);
     if (!selectedLayerName) return;
     const ctrl = new AbortController();
     setDetailLoading(true);
@@ -129,7 +130,10 @@ export default function QueryPanel({
       .catch((e: unknown) => {
         if (!ctrl.signal.aborted) setDetailError(e instanceof Error ? e.message : String(e));
       })
-      .finally(() => setDetailLoading(false));
+      .finally(() => {
+        // a superseded request must not end the loading state of its successor
+        if (!ctrl.signal.aborted) setDetailLoading(false);
+      });
     return () => ctrl.abort();
   }, [api, selectedLayerName]);
 

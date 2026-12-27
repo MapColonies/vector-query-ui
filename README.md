@@ -49,6 +49,12 @@ Every key can be set from the environment; the mapping lives in `config/custom-e
 | `WFS_VERSION` / `WFS_SRS_NAME`                                  | `wfs.*`                 | Request encoding and requested CRS                           |
 | `WFS_FEATURE_NS` / `WFS_FEATURE_PREFIX`                         | `wfs.*`                 | Feature type namespace and prefix (your GeoServer workspace) |
 | `WFS_GEOMETRY_NAME` / `WFS_MAX_FEATURES`                        | `wfs.*`                 | Geometry column, default result limit                        |
+| `HISTORY_ENABLED` | `history.enabled` | Offer the history of a selected feature |
+| `HISTORY_URL` / `HISTORY_API_KEY` / `HISTORY_API_KEY_HEADER` | `history.*` | History WFS and its key |
+| `HISTORY_WORKSPACE` / `HISTORY_VERSIONED_SUFFIX` | `history.*` | Workspace and name postfix of the history layers |
+| `HISTORY_WFS_VERSION` / `HISTORY_MAX_VERSIONS` | `history.*` | Request encoding and version limit |
+| `HISTORY_VALID_FROM` / `HISTORY_VALID_TO` | `history.*` | Columns bounding a version's validity |
+| `HISTORY_IDENTITY_PROPERTIES` | `history.identityProperties` | JSON, e.g. `["gfid"]` |
 | `MAP_PROJECTION` / `MAP_ZOOM`                                   | `map.*`                 | View projection and initial zoom                             |
 | `MAP_CENTER`                                                    | `map.center`            | JSON, e.g. `[3874500,3772800]`                               |
 | `MAP_CUSTOM_PROJECTIONS`                                        | `map.customProjections` | JSON, EPSG code → proj4 definition                           |
@@ -75,6 +81,26 @@ The three URLs may be absolute (`https://host/path` — the target must send COR
 | `wfs.geometryName`                              | Geometry property name (default `geom`)                                                      |
 | `wfs.maxFeatures`                               | Default result limit (editable in the UI)                                                    |
 | `ui.title`, `ui.direction`                      | App title and layout direction (`ltr` / `rtl`)                                               |
+
+### Feature history
+
+With `history.enabled`, selecting a result offers a **Show history** button. It reads every instance of that entity, the current one included, from a sibling layer named after the queried one:
+
+```
+GET {history.url}?service=WFS&request=GetFeature
+    &typeName={workspace}:{layer}{versionedSuffix}
+    &cql_filter=gfid = '…'
+```
+
+| Key                                                  | Meaning                                                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `history.url`                                        | WFS serving the history layers. Empty reuses the WFS that was queried                                   |
+| `history.apiKey` / `apiKeyHeader`                    | Key for it (header defaults to `x-api-key`). With a `url` set, the main WFS key is **not** sent instead |
+| `history.workspace`                                  | Workspace of the history layers. Empty means `wfs.featurePrefix`                                        |
+| `history.versionedSuffix`                            | Postfix, e.g. `_versions` or `_history` (default `_versioned`)                                          |
+| `history.identityProperties`                         | Columns identifying an entity; the first one the feature carries is used                                |
+| `history.validFromProperty` / `validToProperty`      | Columns bounding a version's validity; an empty "to" marks the current one                              |
+| `history.version` / `maxVersions`                    | WFS version (empty follows the main WFS) and most versions fetched (default 200)                        |
 
 > CORS note: the layers API, the WFS, and the WMTS must be reachable from the browser. Serving them under the same origin (e.g. an ingress that routes `/api` and `/geoserver`) avoids CORS entirely.
 

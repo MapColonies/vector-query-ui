@@ -50,7 +50,6 @@ data:
   {{- with .Values.proxy }}
   APP_PROXY: {{ tpl (toJson .) $ | quote }}
   {{- end }}
-  APP_DIRECT: {{ .Values.env.direct | default true | quote }}
   THREED_ENABLED: {{ .Values.env.threeD.enabled | quote }}
   {{- with .Values.env.threeD.extrude }}
   THREED_EXTRUDE_FROM: {{ .from | quote }}
@@ -58,6 +57,11 @@ data:
   {{- end }}
   {{- with .Values.env.history }}
   HISTORY_ENABLED: {{ .enabled | quote }}
+  HISTORY_URL: {{ .url | default "" | quote }}
+  HISTORY_API_KEY_HEADER: {{ .apiKeyHeader | default "" | quote }}
+  HISTORY_WFS_VERSION: {{ .version | default "" | quote }}
+  HISTORY_WORKSPACE: {{ .workspace | default "" | quote }}
+  HISTORY_MAX_VERSIONS: {{ .maxVersions | default "" | quote }}
   HISTORY_VERSIONED_SUFFIX: {{ .versionedSuffix | quote }}
   HISTORY_VALID_FROM: {{ .validFromProperty | quote }}
   HISTORY_VALID_TO: {{ .validToProperty | quote }}

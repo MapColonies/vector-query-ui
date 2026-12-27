@@ -738,164 +738,6 @@ tbody tr:hover {
   border-top: 1px solid var(--ink-border);
   padding-top: 12px;
   margin-top: 4px;
-}
-
-.history-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-
-.history-key {
-  font-size: 0.7rem;
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 60%;
-}
-
-.history-empty {
-  font-size: 0.78rem;
-  color: var(--muted);
-  padding: 6px 0;
-}
-
-.history-error {
-  color: var(--danger);
-}
-
-.timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  max-height: 300px;
-}
-
-.timeline-item {
-  position: relative;
-  display: flex;
-  gap: 10px;
-  padding: 8px 6px 10px;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: background 0.12s ease;
-}
-
-.timeline-item:hover {
-  background: var(--ink-raised);
-}
-
-.timeline-item.is-active {
-  background: var(--accent-soft);
-}
-
-/* spine linking consecutive versions */
-.timeline-item:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 11px;
-  top: 21px;
-  bottom: -2px;
-  width: 1px;
-  background: var(--ink-border);
-}
-
-.timeline-dot {
-  flex: 0 0 auto;
-  width: 11px;
-  height: 11px;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: var(--ink-raised);
-  border: 2px solid var(--ink-border);
-  z-index: 1;
-}
-
-.timeline-item.is-current .timeline-dot,
-.timeline-item.is-active .timeline-dot {
-  border-color: var(--accent);
-}
-
-.timeline-item.is-current .timeline-dot {
-  background: var(--accent);
-}
-
-.timeline-body {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.timeline-range {
-  font-size: 0.7rem;
-}
-
-.timeline-arrow {
-  color: var(--muted);
-}
-
-.timeline-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.timeline-span {
-  font-size: 0.7rem;
-  color: var(--muted);
-}
-
-.badge {
-  font-size: 0.65rem;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--ink-raised);
-  border: 1px solid var(--ink-border);
-  color: var(--muted);
-}
-
-.badge-current {
-  background: var(--accent-soft);
-  border-color: transparent;
-  color: var(--accent);
-}
-
-.timeline-changes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-}
-
-.chip {
-  font-size: 0.65rem;
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  white-space: nowrap;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.chip-more {
-  background: var(--ink-raised);
-  color: var(--muted);
-}
-
-/* ---------- history timeline ---------- */
-
-.history {
-  border-top: 1px solid var(--ink-border);
-  padding-top: 12px;
-  margin-top: 4px;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -914,6 +756,16 @@ tbody tr:hover {
 .history-key {
   font-size: 0.7rem;
   color: var(--muted);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-toggle {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
 }
 
 .history-empty {
