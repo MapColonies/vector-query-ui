@@ -91,7 +91,18 @@ export interface WfsConfig {
 
 export interface HistoryConfig {
   enabled: boolean;
-  /** Suffix of the feature type unioning live rows with their history. */
+  /** WFS serving the history layers; empty means the WFS that was queried. */
+  url?: string;
+  /** Sent to `url`. Empty falls back to the WFS key only when `url` is empty too. */
+  apiKey?: string;
+  apiKeyHeader?: string;
+  /** WFS version to ask history in; empty follows the main WFS. */
+  version?: string;
+  /** GeoServer workspace of the history layers; empty means `wfs.featurePrefix`. */
+  workspace?: string;
+  /** Most instances to fetch for one entity. */
+  maxVersions?: number;
+  /** Appended to the queried layer's name: "buildings" → "buildings_versioned". */
   versionedSuffix: string;
   validFromProperty: string;
   validToProperty: string;

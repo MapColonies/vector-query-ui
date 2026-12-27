@@ -29,8 +29,11 @@ export default function App() {
   const [features, setFeatures] = useState<Feature[]>([]);
   const [resultProps, setResultProps] = useState<LayerProperty[]>([]);
   const [selected, setSelected] = useState<Feature | null>(null);
-  /** Layer of the last run, so history knows which versioned type to read. */
-  const [queriedLayer, setQueriedLayer] = useState<string | null>(null);
+  /**
+   * Layer and endpoint of the last run. History is read against these, not the
+   * current picks — the server may have been switched since the results came in.
+   */
+  const [queried, setQueried] = useState<{ layerName: string; wfs: WfsConfig } | null>(null);
   /** A past version picked from the timeline, drawn over the results. */
   const [versionFeature, setVersionFeature] = useState<Feature | null>(null);
   const [diffA, setDiffA] = useState<Feature | null>(null);
@@ -38,6 +41,7 @@ export default function App() {
   const [running, setRunning] = useState(false);
   const [queryError, setQueryError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [limitNotice, setLimitNotice] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const [spatial, setSpatial] = useState<SpatialFilter | null>(null);
@@ -137,11 +141,14 @@ export default function App() {
     abortRef.current = ctrl;
     setRunning(true);
     setQueryError(null);
+    setLimitNotice(null);
     setSelected(null);
     setVersionFeature(null);
     setDiffA(null);
     setDiffB(null);
-    setQueriedLayer(spec.layerName);
+    setQueried({ layerName: spec.layerName, wfs });
+    // Read before waiting: picking another layer meanwhile replaces them
+    const props = spec.property ? [spec.property, ...resultPropsFor(spec)] : resultPropsFor(spec);
     try {
       const body = xmlOverride ?? buildGetFeatureXml(wfs, spec);
       setRequestXml(body);
@@ -149,7 +156,10 @@ export default function App() {
       const result = await executeQuery(wfs, body, ctrl.signal);
       setResponseXml(result.responseXml);
       setFeatures(result.features);
-      setResultProps(spec.property ? [spec.property, ...resultPropsFor(spec)] : resultPropsFor(spec));
+      setResultProps(props);
+      if (!xmlOverride && result.features.length >= spec.maxFeatures) {
+        setLimitNotice(`Showing the first ${spec.maxFeatures} features — there may be more. Raise "Max results" or narrow the filter.`);
+      }
       if (result.features.length === 0) setQueryError('No features matched the filter');
     } catch (e: unknown) {
       if (!ctrl.signal.aborted) {
@@ -176,8 +186,9 @@ export default function App() {
     setVersionFeature(null);
     setDiffA(null);
     setDiffB(null);
-    setQueriedLayer(null);
+    setQueried(null);
     setQueryError(null);
+    setLimitNotice(null);
     setRunning(false);
     setSpatial(null);
     setDrawing(null);
@@ -232,16 +243,15 @@ export default function App() {
     );
   }
 
+  /** The CRS the results are in, whatever server is picked by now. */
+  const resultSrs = queried?.wfs.srsName ?? wfs.srsName;
+  const shown = versionFeature ?? selected;
+  // Memoized: a new array makes the globe rebuild and refit on every render
+  const globeFeatures = useMemo(() => (versionFeature ? [...features, versionFeature] : features), [features, versionFeature]);
+
   return (
     <div className="app" dir={config.ui.direction}>
-      {config.threeD?.enabled && threeD && (
-        <Map3DView
-          features={versionFeature ? [...features, versionFeature] : features}
-          selectedFeature={versionFeature ?? selected}
-          srsName={wfs.srsName}
-          config={config}
-        />
-      )}
+      {config.threeD?.enabled && threeD && <Map3DView features={globeFeatures} selectedFeature={shown} srsName={resultSrs} config={config} />}
       {config.threeD?.enabled && (
         <button type="button" className="map3d-toggle" onClick={() => setThreeD((v) => !v)} title={threeD ? 'Show the 2D map' : 'Show 3D geometry'}>
           {threeD ? '2D' : '3D'}
@@ -249,8 +259,9 @@ export default function App() {
       )}
       <MapView
         config={config}
-        features={versionFeature ? [...features, versionFeature] : features}
-        selectedFeature={versionFeature ?? selected}
+        features={features}
+        selectedFeature={selected}
+        versionFeature={versionFeature}
         spatial={spatial}
         drawing={drawing}
         baseMaps={baseMaps}
@@ -296,34 +307,35 @@ export default function App() {
           {metaNotice && <div className="notice">{metaNotice}</div>}
           {notice && <div className="notice">{notice}</div>}
           {queryError && <div className="notice notice-error">{queryError}</div>}
-          <ResultsTable features={features} properties={resultProps} selected={selected} featureProjection={wfs.srsName} onSelect={toggleSelected} />
+          {limitNotice && <div className="notice">{limitNotice}</div>}
+          <ResultsTable features={features} properties={resultProps} selected={selected} featureProjection={resultSrs} onSelect={toggleSelected} />
           {config.threeD?.enabled && (
             <>
-              <Feature3D feature={versionFeature ?? selected} />
-              <ElevationProfile feature={versionFeature ?? selected} />
+              <Feature3D feature={shown} />
+              <ElevationProfile feature={shown} />
             </>
           )}
-          {config.history?.enabled && queriedLayer && (
+          {config.history?.enabled && queried && (
             <HistoryTimeline
-              wfs={wfs}
+              wfs={queried.wfs}
               history={config.history}
-              layerName={queriedLayer}
+              layerName={queried.layerName}
               feature={selected}
               properties={resultProps}
               onShowVersion={setVersionFeature}
             />
           )}
-          {config.history?.enabled && queriedLayer && (
+          {config.history?.enabled && queried && (
             <FeatureDiff
               a={diffA}
               b={diffB}
-              selected={versionFeature ?? selected}
+              selected={shown}
               properties={resultProps}
-              featureProjection={wfs.srsName}
+              featureProjection={resultSrs}
               onPin={(slot: DiffSlot, feature) => (slot === 'a' ? setDiffA(feature) : setDiffB(feature))}
             />
           )}
-          <ExchangeViewer requestXml={requestXml} responseXml={responseXml} features={features} featureProjection={wfs.srsName} />
+          <ExchangeViewer requestXml={requestXml} responseXml={responseXml} features={features} featureProjection={resultSrs} />
         </div>
       </aside>
     </div>

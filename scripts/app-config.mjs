@@ -210,6 +210,18 @@ function validate(cfg, warn, strict) {
     errors.push('map.customProjections must be an object of EPSG code → proj4 definition');
   }
 
+  // history — an endpoint of its own is optional, the main WFS stands in
+  if (at('history.enabled')) {
+    if (at('history.url')) requireUrl('history.url', 'HISTORY_URL');
+    requireString('history.versionedSuffix');
+    const identity = at('history.identityProperties');
+    if (!Array.isArray(identity) || identity.length === 0) {
+      errors.push('history.identityProperties must be a non-empty array of property names');
+    }
+    const max = at('history.maxVersions');
+    if (max !== undefined && (!Number.isInteger(max) || max <= 0)) errors.push('history.maxVersions must be a positive integer');
+  }
+
   // proxy — prefix → upstream, used by the dev server and by nginx in the image
   const proxy = at('proxy');
   if (proxy !== undefined) {

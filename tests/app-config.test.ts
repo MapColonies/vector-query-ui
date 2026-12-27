@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/naming-convention -- environment variable names */
 import { describe, expect, it } from 'vitest';
-import { CONFIG_END, CONFIG_START, deepMerge, injectConfig, normalizeProxyEntry } from '../scripts/app-config.mjs';
+import { CONFIG_END, CONFIG_START, deepMerge, injectConfig, normalizeProxyEntry, resolveConfig } from '../scripts/app-config.mjs';
 
 describe('deepMerge', () => {
   it('merges nested objects', () => {
@@ -56,5 +57,31 @@ describe('normalizeProxyEntry', () => {
       headers: { a: 'b' },
       query: 'x=1',
     });
+  });
+});
+
+describe('resolveConfig history', () => {
+  const resolve = (env: Record<string, string>) => resolveConfig({ env: { NODE_ENV: 'test', ...env }, warn: () => undefined });
+
+  it('should read the history endpoint from the environment', () => {
+    const { config } = resolve({
+      HISTORY_URL: 'https://hist/wfs',
+      HISTORY_API_KEY: 'k',
+      HISTORY_WORKSPACE: 'archive',
+      HISTORY_VERSIONED_SUFFIX: '_versions',
+    });
+
+    expect(config.history).toMatchObject({ url: 'https://hist/wfs', apiKey: 'k', workspace: 'archive', versionedSuffix: '_versions' });
+  });
+
+  it('should reject a url without a scheme', () => {
+    expect(() => resolve({ HISTORY_URL: 'hist/wfs' })).toThrow(/history\.url/);
+  });
+
+  it('should leave upstream urls and keys for the browser and proxy nothing', () => {
+    const { config, proxy } = resolve({ WFS_URL: 'https://main/wfs', WFS_API_KEY: 'm' });
+
+    expect(config.wfs).toMatchObject({ url: 'https://main/wfs', apiKey: 'm' });
+    expect(proxy).toEqual({});
   });
 });

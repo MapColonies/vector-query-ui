@@ -102,7 +102,7 @@ there is none to mount.
 {{- define "geo-query-ui.secretName" -}}
 {{- if .Values.secret.existingSecret -}}
 {{- .Values.secret.existingSecret -}}
-{{- else if and .Values.secret.create (or .Values.secret.data (compact (list .Values.env.api.apiKey .Values.env.wfs.apiKey .Values.env.wmts.apiKey))) -}}
+{{- else if and .Values.secret.create (or .Values.secret.data (compact (list .Values.env.api.apiKey .Values.env.wfs.apiKey .Values.env.wmts.apiKey .Values.env.history.apiKey))) -}}
 {{- include "geo-query-ui.fullname" . -}}
 {{- end -}}
 {{- end -}}

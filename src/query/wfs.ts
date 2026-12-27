@@ -333,18 +333,23 @@ export async function executeQuery(cfg: WfsConfig, requestXml: string, signal?: 
     body: requestXml,
     signal,
   });
+  return readFeatureResponse(cfg, res, requestXml);
+}
+
+/** `request` is what was sent — an XML body or a URL — kept for inspection. */
+export async function readFeatureResponse(cfg: WfsConfig, res: Response, request: string): Promise<QueryResult> {
   const text = await res.text();
   if (!res.ok) {
-    throw new QueryError(`WFS GetFeature failed (HTTP ${res.status})`, requestXml, text);
+    throw new QueryError(`WFS GetFeature failed (HTTP ${res.status})`, request, text);
   }
   if (text.includes('ExceptionReport') || text.includes('ServiceException')) {
     const doc = new DOMParser().parseFromString(text, 'text/xml');
     const msg = doc.querySelector('ExceptionText, ServiceException')?.textContent.trim();
-    throw new QueryError(msg || 'WFS returned a service exception', requestXml, text);
+    throw new QueryError(msg || 'WFS returned a service exception', request, text);
   }
   const features = new WFS({ version: cfg.version ?? '1.1.0' }).readFeatures(text, {
     dataProjection: cfg.srsName,
     featureProjection: cfg.srsName,
   });
-  return { features, requestXml, responseXml: text };
+  return { features, requestXml: request, responseXml: text };
 }

@@ -9,4 +9,7 @@ export function normalizeProxyEntry(entry: string | { url: string; headers?: Rec
   query: string;
 };
 export function renderNginxProxy(proxy: Record<string, unknown>, env?: NodeJS.ProcessEnv): string;
-export function resolveConfig(options?: { strict?: boolean }): { config: Record<string, unknown> };
+export function resolveConfig(options?: { strict?: boolean; configDir?: string; env?: Record<string, string>; warn?: (message: string) => void }): {
+  config: Record<string, unknown>;
+  proxy: Record<string, unknown>;
+};

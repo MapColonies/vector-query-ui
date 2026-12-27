@@ -4,6 +4,7 @@ import { getArea, getDistance, getLength } from 'ol/sphere';
 import { getCenter } from 'ol/extent';
 import { transform } from 'ol/proj';
 import { propertyLabel, type LayerProperty } from '../api/types';
+import { shape } from './history';
 
 export type DiffSlot = 'a' | 'b';
 
@@ -42,14 +43,6 @@ function centreShift(a: Feature | null, b: Feature | null, projection: string): 
   const pa = transform(getCenter(ga.getExtent()), projection, 'EPSG:4326');
   const pb = transform(getCenter(gb.getExtent()), projection, 'EPSG:4326');
   return getDistance(pa, pb);
-}
-
-function shape(feature: Feature | null): string | null {
-  const geom = feature?.getGeometry();
-  if (!geom) return null;
-  const asAny = geom as unknown as { getCoordinates?: () => unknown };
-  if (typeof asAny.getCoordinates !== 'function') return null;
-  return JSON.stringify(asAny.getCoordinates());
 }
 
 function show(value: unknown): string {

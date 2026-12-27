@@ -67,6 +67,15 @@
       "__name": "HISTORY_ENABLED",
       "__format": "boolean"
     },
+    "url": "HISTORY_URL",
+    "apiKey": "HISTORY_API_KEY",
+    "apiKeyHeader": "HISTORY_API_KEY_HEADER",
+    "version": "HISTORY_WFS_VERSION",
+    "workspace": "HISTORY_WORKSPACE",
+    "maxVersions": {
+      "__name": "HISTORY_MAX_VERSIONS",
+      "__format": "number"
+    },
     "versionedSuffix": "HISTORY_VERSIONED_SUFFIX",
     "validFromProperty": "HISTORY_VALID_FROM",
     "validToProperty": "HISTORY_VALID_TO",

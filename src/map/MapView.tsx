@@ -62,6 +62,20 @@ const selectedStyle = [
   }),
 ];
 
+/** A past version, dashed so it reads against the current shape beneath it. */
+const versionStyle = [
+  new Style({ stroke: new Stroke({ color: HALO, width: 7 }) }),
+  new Style({
+    stroke: new Stroke({ color: '#ff8fd0', width: 3, lineDash: [8, 6] }),
+    fill: new Fill({ color: 'rgba(255, 143, 208, 0.2)' }),
+    image: new CircleStyle({
+      radius: 9,
+      fill: new Fill({ color: 'rgba(255, 143, 208, 0.85)' }),
+      stroke: new Stroke({ color: '#ffffff', width: 2 }),
+    }),
+  }),
+];
+
 /** Dark halo underneath a bright dashed outline, so the box reads over any base map. */
 const bboxStyle = [
   new Style({ stroke: new Stroke({ color: 'rgba(8, 20, 28, 0.6)', width: 7 }) }),
@@ -95,6 +109,8 @@ interface Props {
   config: AppConfig;
   features: Feature[];
   selectedFeature: Feature | null;
+  /** A version picked from the history timeline, drawn over the results. */
+  versionFeature: Feature | null;
   /** Current spatial constraint, outlined on the map. */
   spatial: SpatialFilter | null;
   /** Which shape the next gesture on the map draws, if any. */
@@ -122,6 +138,7 @@ export default function MapView({
   config,
   features,
   selectedFeature,
+  versionFeature,
   spatial,
   drawing,
   baseMaps,
@@ -136,6 +153,9 @@ export default function MapView({
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map | null>(null);
   const sourceRef = useRef(new VectorSource<Feature>());
+  // Its own source, because one source drops a feature whose id it already
+  // holds — and a version can share its id with the row it was opened from.
+  const versionSourceRef = useRef(new VectorSource<Feature>());
   const bboxSourceRef = useRef(new VectorSource<Feature>());
   const resultLayerRef = useRef<VectorLayer<VectorSource<Feature>> | null>(null);
 
@@ -153,11 +173,12 @@ export default function MapView({
     });
     resultLayerRef.current = vectorLayer;
 
+    const versionLayer = new VectorLayer({ source: versionSourceRef.current, style: versionStyle });
     const bboxLayer = new VectorLayer({ source: bboxSourceRef.current, style: bboxStyle });
 
     const olMap = new Map({
       target: containerRef.current ?? undefined,
-      layers: [vectorLayer, bboxLayer],
+      layers: [vectorLayer, versionLayer, bboxLayer],
       view: new View({
         projection: config.map.projection,
         center: config.map.center,
@@ -344,6 +365,17 @@ export default function MapView({
       map.getView().fit(extent, { padding: FIT_PADDING, maxZoom: 19, duration: 350 });
     }
   }, [selectedFeature, map]);
+
+  useEffect(() => {
+    const source = versionSourceRef.current;
+    source.clear();
+    if (!versionFeature) return;
+    source.addFeature(versionFeature);
+    const extent = versionFeature.getGeometry()?.getExtent();
+    if (map && extent && !isEmpty(extent)) {
+      map.getView().fit(extent, { padding: FIT_PADDING, maxZoom: 19, duration: 350 });
+    }
+  }, [versionFeature, map]);
 
   return <div ref={containerRef} className={`map-root${drawing ? ' map-drawing' : ''}`} />;
 }

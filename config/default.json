@@ -42,6 +42,12 @@
   },
   "history": {
     "enabled": true,
+    "url": "",
+    "apiKey": "",
+    "apiKeyHeader": "x-api-key",
+    "version": "",
+    "workspace": "",
+    "maxVersions": 200,
     "versionedSuffix": "_versioned",
     "validFromProperty": "valid_from",
     "validToProperty": "valid_to",
