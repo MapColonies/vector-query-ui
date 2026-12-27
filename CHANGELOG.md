@@ -1,5 +1,36 @@
 # Changelog
 
+## [2.0.0](https://github.com/MapColonies/vector-query-ui/compare/v1.2.1...v2.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* `direct` / `APP_DIRECT` is gone. A deployment that set it to false now calls its services from the browser, so they must allow CORS.
+
+### Features
+
+* base map picker in the map settings (MAPCO-13324) ([0332087](https://github.com/MapColonies/vector-query-ui/commit/0332087b452ebed75c594e7d2ff054f5335146fd))
+* pick, order and fade catalog base maps from the map settings ([043527d](https://github.com/MapColonies/vector-query-ui/commit/043527d67e74bbcca3d77f6e6e9629242c45e523))
+* read feature history from a configurable wfs on demand ([eed102d](https://github.com/MapColonies/vector-query-ui/commit/eed102d62eafcfb92074c8908cf653c62b72c2e7))
+
+
+### Bug Fixes
+
+* load cesium only when the 3d view is opened ([00780a7](https://github.com/MapColonies/vector-query-ui/commit/00780a7f0ce70707e1f1f27182ee818f7a98f64b))
+* pin the helm image to the chart version ([8ea8abe](https://github.com/MapColonies/vector-query-ui/commit/8ea8abe7d9dddb87c322cbae1119b3d457254d98))
+* production hardening (MAPCO-13322) ([c9d4a15](https://github.com/MapColonies/vector-query-ui/commit/c9d4a15122a200d3e26e781f4b5645a308a4d614))
+* time out hung services, survive render errors and send the key to the catalog ([ecebb9f](https://github.com/MapColonies/vector-query-ui/commit/ecebb9f5edcc8603562f1dd74e21bc3f46ebf318))
+
+
+### Code Refactoring
+
+* remove direct mode, the browser always calls the services ([019a30e](https://github.com/MapColonies/vector-query-ui/commit/019a30e0d92b11a7e0cbef145f1385cbc730ce2c))
+
+
+### Build System
+
+* fail the image build when the lockfile is out of sync ([7fcb176](https://github.com/MapColonies/vector-query-ui/commit/7fcb17606f0960e68ae27eb41e5e9acfd794322f))
+
 ## [1.2.1](https://github.com/MapColonies/vector-query-ui/compare/v1.2.0...v1.2.1) (2026-10-12)
 
 
