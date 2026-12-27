@@ -28,9 +28,9 @@ export interface WmtsConfig {
    */
   serviceUrl?: string;
   /**
-   * Catalog products stacked on the map, bottom first — up to three, so a
-   * transparent overlay can sit on an ortho. Defaults to the first product
-   * the catalog returns.
+   * Catalog products on the map by default, bottom first, so a transparent
+   * overlay can sit on an ortho. Users change the selection from the settings
+   * on the map. Empty means the first product the catalog returns.
    */
   productIds?: string[];
   /** URL of the WMTS GetCapabilities document. Leave empty to use the OSM fallback. */

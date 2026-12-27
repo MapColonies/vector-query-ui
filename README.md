@@ -43,6 +43,7 @@ Every key can be set from the environment; the mapping lives in `config/custom-e
 | --------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------ |
 | `API_BASE_URL`                                                  | `api.baseUrl`           | Layer-list endpoint of the metadata API, path included       |
 | `WMTS_CAPABILITIES_URL`                                         | `wmts.capabilitiesUrl`  | WMTS `GetCapabilities` URL                                   |
+| `CSW_URL` / `WMTS_PRODUCT_IDS`                                  | `wmts.*`                | Raster catalog and its default products (JSON, bottom first) |
 | `WMTS_LAYER` / `WMTS_MATRIX_SET` / `WMTS_STYLE` / `WMTS_FORMAT` | `wmts.*`                | WMTS layer selection                                         |
 | `WMTS_OSM_FALLBACK`                                             | `wmts.osmFallback`      | Use OpenStreetMap when no WMTS is configured                 |
 | `WFS_URL`                                                       | `wfs.url`               | WFS endpoint receiving the `GetFeature` POST                 |
@@ -66,6 +67,7 @@ The three URLs may be absolute (`https://host/path` — the target must send COR
 | `map.center`, `map.zoom`                        | Initial view, in map projection units (defaults to the whole world; results zoom themselves) |
 | `map.customProjections`                         | Optional map of EPSG code → proj4 definition, registered on startup                          |
 | `wmts.capabilitiesUrl`                          | WMTS `GetCapabilities` URL. The source is derived from it                                    |
+| `wmts.cswUrl` / `productIds`                    | Raster catalog and the products shown by default, see [Base maps](#base-maps)                |
 | `wmts.layer` / `matrixSet` / `style` / `format` | WMTS layer selection (matrixSet/style/format optional)                                       |
 | `wmts.osmFallback`                              | Use OpenStreetMap when no WMTS is configured (dev convenience)                               |
 | `wfs.url`                                       | WFS endpoint receiving the `GetFeature` POST                                                 |
@@ -77,6 +79,12 @@ The three URLs may be absolute (`https://host/path` — the target must send COR
 | `ui.title`, `ui.direction`                      | App title and layout direction (`ltr` / `rtl`)                                               |
 
 > CORS note: the layers API, the WFS, and the WMTS must be reachable from the browser. Serving them under the same origin (e.g. an ingress that routes `/api` and `/geoserver`) avoids CORS entirely.
+
+### Base maps
+
+With `wmts.cswUrl` set, the gear on the map opens the base map settings. Any number of products from the MapColonies raster catalog can be put on the map, moved up and down, faded and hidden. The products in `wmts.productIds` are on by default, bottom first; with none configured it is the first one in the catalog.
+
+A user's selection is kept in their browser until they press **Reset to defaults** or the configured `productIds` change. The settings apply to the 2D map only.
 
 ## Local development
 
