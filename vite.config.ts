@@ -27,6 +27,25 @@ function appConfig(): Plugin {
 }
 
 /**
+ * Drops the script tag vite-plugin-cesium puts in the page, so its 6 MB are
+ * only fetched when the globe is opened — src/map/LazyMap3DView.tsx loads it.
+ */
+function cesiumOnDemand(): Plugin {
+  return {
+    name: 'cesium-on-demand',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => {
+        const stripped = html.replace(/\s*<script src="[^"]*\/?Cesium\.js"><\/script>/, '');
+        if (stripped === html) throw new Error('Cesium script tag not found — check vite-plugin-cesium');
+        return stripped;
+      },
+    },
+  };
+}
+
+/**
  * The dev server's half of the `proxy` map (path prefix → upstream base URL).
  * nginx does the same thing in the image, from the same key, so `api.baseUrl`
  * and `wfs.url` can stay same-origin in both: the browser only ever talks to
@@ -62,7 +81,7 @@ function devProxy(proxy: Record<string, unknown>) {
 }
 
 export default defineConfig(({ command }) => ({
-  plugins: [cesium(), react(), appConfig()],
+  plugins: [cesium(), cesiumOnDemand(), react(), appConfig()],
   // Only the dev server uses the proxy map; nginx renders it in the image.
   server: { port: 5173, proxy: devProxy(resolveConfig({ strict: command === 'serve' }).proxy) },
   // relative, so the same build works at / or behind any path prefix (e.g. a gateway route)
