@@ -7,9 +7,10 @@ import { loadConfig, type AppConfig, type WfsConfig } from './config';
 import { LayersApi, type LayersApiLike } from './api/client';
 import { FallbackLayersApi, WfsMetaApi } from './api/wfsMeta';
 import type { LayerProperty } from './api/types';
-import MapView, { type BaseMapSpec, type DrawMode } from './map/MapView';
+import MapView, { type DrawMode } from './map/MapView';
 import Map3DView from './map/LazyMap3DView';
-import { fetchCswRecords, type CswRecord } from './api/csw';
+import { useBaseMaps } from './map/useBaseMaps';
+import MapSettings from './settings/MapSettings';
 import QueryPanel from './query/QueryPanel';
 import ResultsTable from './components/ResultsTable';
 import HistoryTimeline from './history/HistoryTimeline';
@@ -18,9 +19,6 @@ import ExchangeViewer from './components/ExchangeViewer';
 import ElevationProfile from './components/ElevationProfile';
 import Feature3D from './components/Feature3D';
 import { QueryError, buildGetFeatureXml, executeQuery, withShape, type QuerySpec, type SpatialFilter } from './query/wfs';
-
-/** How many catalog products may be stacked on the map at once. */
-const MAX_BASE_MAPS = 3;
 
 export default function App() {
   // Injected into the page before the bundle runs, so it is there from the start
@@ -83,38 +81,8 @@ export default function App() {
     setMetaNotice(null);
   }
 
-  // Raster products from the CSW catalog, when one is configured
-  const [records, setRecords] = useState<CswRecord[]>([]);
-  const [recordsError, setRecordsError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const cswUrl = config.wmts.cswUrl;
-    if (!cswUrl) return;
-    const ctrl = new AbortController();
-    fetchCswRecords(cswUrl, config.wmts, ctrl.signal)
-      .then(setRecords)
-      .catch((e: unknown) => {
-        if (!ctrl.signal.aborted) setRecordsError(e instanceof Error ? e.message : String(e));
-      });
-    return () => ctrl.abort();
-  }, [config]);
-
-  // The deployment names which products back the map (`wmts.productIds`,
-  // bottom first); with none configured the catalog's first stands in. Stacking
-  // works because rasters over transparent tiles show through to those below.
-  const { baseMaps, missingIds } = useMemo(() => {
-    const empty = { baseMaps: [] as BaseMapSpec[], missingIds: [] as string[] };
-    if (records.length === 0) return empty;
-    const ids = (config.wmts.productIds ?? []).filter(Boolean).slice(0, MAX_BASE_MAPS);
-    const chosen = ids.length > 0 ? ids.map((id) => records.find((r) => r.id === id)).filter((r): r is CswRecord => !!r) : [records[0]];
-    return {
-      baseMaps: chosen.map((r) => ({
-        capabilitiesUrl: r.capabilitiesUrl,
-        layerId: r.layerId,
-      })),
-      missingIds: ids.filter((id) => !records.some((r) => r.id === id)),
-    };
-  }, [records, config]);
+  // Raster products from the CSW catalog, and which of them are on the map
+  const { baseMaps, specs, missingIds, reportStatus } = useBaseMaps(config.wmts);
 
   useEffect(() => {
     document.title = config.ui.title;
@@ -257,6 +225,7 @@ export default function App() {
           {threeD ? '2D' : '3D'}
         </button>
       )}
+      {config.wmts.cswUrl && !threeD && <MapSettings baseMaps={baseMaps} />}
       <MapView
         config={config}
         features={features}
@@ -264,13 +233,14 @@ export default function App() {
         versionFeature={versionFeature}
         spatial={spatial}
         drawing={drawing}
-        baseMaps={baseMaps}
+        baseMaps={specs}
         onBboxDrawn={handleBboxDrawn}
         onPolygonDrawn={handlePolygonDrawn}
         onGeometryEdited={handleGeometryEdited}
         onCancelDraw={cancelDraw}
         onMapReady={handleMapReady}
         onSelectFeature={selectFromMap}
+        onBaseMapStatus={reportStatus}
         onBaseLayerError={(m) => setNotice(`Base layer failed to load: ${m}`)}
       />
       {config.ui.disclaimer && (
@@ -302,7 +272,7 @@ export default function App() {
             onRun={(spec, xml) => void runQuery(spec, xml)}
             onClear={clearAll}
           />
-          {recordsError && <div className="notice">Catalog: {recordsError}</div>}
+          {baseMaps.error !== null && <div className="notice">Catalog: {baseMaps.error}</div>}
           {missingIds.length > 0 && <div className="notice">Configured base maps not in the catalog: {missingIds.join(', ')}</div>}
           {metaNotice && <div className="notice">{metaNotice}</div>}
           {notice && <div className="notice">{notice}</div>}

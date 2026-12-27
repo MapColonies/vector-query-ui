@@ -16,16 +16,11 @@ import { isEmpty, type Extent } from 'ol/extent';
 import proj4 from 'proj4';
 import { register } from 'ol/proj/proj4';
 import 'ol/ol.css';
-import type TileLayer from 'ol/layer/Tile';
 import type { AppConfig } from '../config';
 import { spatialGeometry, type SpatialFilter } from '../query/wfs';
 import { createBaseLayer, createWmtsLayer } from './wmts';
-
-/** A catalog product resolved to what a WMTS layer is built from. */
-export interface BaseMapSpec {
-  capabilitiesUrl: string;
-  layerId: string;
-}
+import { BaseMapStack } from './BaseMapStack';
+import type { BaseMapSpec } from './baseMaps';
 
 const ACCENT = '#5cc8ff';
 const ACCENT_SELECTED = '#ffd166';
@@ -131,6 +126,8 @@ interface Props {
   onMapReady: (map: Map) => void;
   /** A click on a result, or null when the click landed on empty map. */
   onSelectFeature: (feature: Feature | null) => void;
+  /** A catalog product started loading (null) or failed to. */
+  onBaseMapStatus: (id: string, error: string | null) => void;
   onBaseLayerError: (message: string) => void;
 }
 
@@ -148,6 +145,7 @@ export default function MapView({
   onCancelDraw,
   onMapReady,
   onSelectFeature,
+  onBaseMapStatus,
   onBaseLayerError,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -186,7 +184,7 @@ export default function MapView({
       }),
     });
 
-    // Skipped when a catalog product is coming — that effect owns layer 0
+    // Skipped when a catalog product is coming — BaseMapStack owns those
     if (!config.wmts.cswUrl) {
       createBaseLayer(config.wmts)
         .then((base) => base && olMap.getLayers().insertAt(0, base))
@@ -199,34 +197,13 @@ export default function MapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Stack the configured catalog products under everything else, bottom first.
-  // Each product has its own capabilities document, so a change means building
-  // whole new sources; the old stack stays up until the new one is ready.
-  const baseLayersRef = useRef<TileLayer[]>([]);
+  // The catalog products, under everything else
+  const baseMapStackRef = useRef<BaseMapStack | null>(null);
   useEffect(() => {
-    if (!map || baseMaps.length === 0) return;
-    let stale = false;
-    void Promise.allSettled(baseMaps.map(async (b) => createWmtsLayer(config.wmts, b.capabilitiesUrl, b.layerId))).then((results) => {
-      if (stale) return;
-      for (const old of baseLayersRef.current) map.removeLayer(old);
-      const added: TileLayer[] = [];
-      for (const result of results) {
-        if (result.status === 'fulfilled') {
-          // insert above the base maps already added, still below the vectors
-          map.getLayers().insertAt(added.length, result.value);
-          added.push(result.value);
-        } else {
-          const err: unknown = result.reason;
-          onBaseLayerError(err instanceof Error ? err.message : String(err));
-        }
-      }
-      baseLayersRef.current = added;
-    });
-    return () => {
-      stale = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, baseMaps]);
+    if (!map) return;
+    baseMapStackRef.current = new BaseMapStack(map, async (b) => createWmtsLayer(config.wmts, b.capabilitiesUrl, b.layerId), onBaseMapStatus);
+  }, [map, config, onBaseMapStatus]);
+  useEffect(() => baseMapStackRef.current?.sync(baseMaps), [map, baseMaps]);
 
   // Mirror the spatial constraint onto the map
   useEffect(() => {

@@ -20,11 +20,11 @@ export interface CswRecord {
   layerId: string;
 }
 
-const MAX_RECORDS = 100;
+const PAGE_SIZE = 100;
 
 const getRecordsBody = (startPosition: number) => `<?xml version="1.0" encoding="UTF-8"?>
 <csw:GetRecords xmlns:csw="http://www.opengis.net/cat/csw/2.0.2" service="CSW" version="2.0.2"
-  maxRecords="${MAX_RECORDS}" startPosition="${startPosition}"
+  maxRecords="${PAGE_SIZE}" startPosition="${startPosition}"
   outputSchema="http://schema.mapcolonies.com/raster" xmlns:mc="http://schema.mapcolonies.com/raster">
   <csw:Query typeNames="mc:MCRasterRecord">
     <csw:ElementSetName>full</csw:ElementSetName>
@@ -76,12 +76,11 @@ function parseRecords(doc: Document): CswRecord[] {
   });
 }
 
-/** The catalog sits behind the same key as the tiles it lists. */
-export async function fetchCswRecords(cswUrl: string, cfg: WmtsConfig, signal?: AbortSignal): Promise<CswRecord[]> {
+async function fetchPage(cswUrl: string, cfg: WmtsConfig, startPosition: number, signal?: AbortSignal): Promise<Document> {
   const res = await fetchWithTimeout(withKey(cswUrl, cfg), {
     method: 'POST',
     headers: { 'Content-Type': 'application/xml', ...(cfg.apiKeyParam ? {} : credentialHeaders(cfg)) },
-    body: getRecordsBody(1),
+    body: getRecordsBody(startPosition),
     signal,
   });
   if (!res.ok) throw new Error(`CSW GetRecords failed (HTTP ${res.status})`);
@@ -94,8 +93,38 @@ export async function fetchCswRecords(cswUrl: string, cfg: WmtsConfig, signal?: 
 
   const exception = doc.querySelector('ExceptionText, ServiceException')?.textContent.trim();
   if (exception) throw new Error(`CSW: ${exception}`);
+  return doc;
+}
 
-  // One page is plenty for finding the configured base maps; a deployment
-  // whose products sit beyond MAX_RECORDS should name a smaller catalog.
-  return parseRecords(doc);
+/** Where the next page starts, or 0 after the last one. */
+function nextPosition(doc: Document, startPosition: number): number {
+  const results = elements(doc.documentElement, ['csw:SearchResults', 'SearchResults'])[0] as Element | undefined;
+  const count = (name: string) => Number(results?.getAttribute(name) ?? 0);
+  const next = count('nextRecord');
+  // Catalogs end with 0 or with a position past the end; one that does not advance would loop forever
+  return count('numberOfRecordsReturned') > 0 && next > startPosition && next <= count('numberOfRecordsMatched') ? next : 0;
+}
+
+/**
+ * Every product in the catalog. `onPage` gets all those read so far after each
+ * page. The catalog sits behind the same key as the tiles it lists.
+ */
+export async function fetchCswRecords(
+  cswUrl: string,
+  cfg: WmtsConfig,
+  signal?: AbortSignal,
+  onPage?: (records: CswRecord[]) => void
+): Promise<CswRecord[]> {
+  const byId = new Map<string, CswRecord>();
+  let startPosition = 1;
+  while (startPosition > 0) {
+    // eslint-disable-next-line no-await-in-loop -- each page names the next
+    const doc = await fetchPage(cswUrl, cfg, startPosition, signal);
+    for (const record of parseRecords(doc)) {
+      if (!byId.has(record.id)) byId.set(record.id, record);
+    }
+    onPage?.([...byId.values()]);
+    startPosition = nextPosition(doc, startPosition);
+  }
+  return [...byId.values()];
 }
