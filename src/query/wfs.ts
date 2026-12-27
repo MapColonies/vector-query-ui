@@ -22,6 +22,7 @@ import type Filter from 'ol/format/filter/Filter';
 import { get as getProjection } from 'ol/proj';
 import type { Extent } from 'ol/extent';
 import { fromExtent } from 'ol/geom/Polygon';
+import { fetchWithTimeout } from '../api/http';
 import { credentialHeaders } from '../config';
 import type { WfsConfig } from '../config';
 import type { LayerProperty } from '../api/types';
@@ -326,7 +327,7 @@ export class QueryError extends Error {
 
 /** POSTs `requestXml` verbatim — it may be the generated document or a hand-edited one. */
 export async function executeQuery(cfg: WfsConfig, requestXml: string, signal?: AbortSignal): Promise<QueryResult> {
-  const res = await fetch(cfg.url, {
+  const res = await fetchWithTimeout(cfg.url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/xml', ...credentialHeaders(cfg) },
     body: requestXml,

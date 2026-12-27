@@ -1,4 +1,5 @@
 import { credentialHeaders } from '../config';
+import { fetchWithTimeout } from './http';
 import type { LayerDetail, LayersResponse } from './types';
 
 export interface LayersApiLike {
@@ -22,7 +23,7 @@ export class LayersApi implements LayersApiLike {
   }
 
   public async listLayers(signal?: AbortSignal): Promise<LayersResponse> {
-    const res = await fetch(this.url(), {
+    const res = await fetchWithTimeout(this.url(), {
       signal,
       headers: credentialHeaders(this.credential),
     });
@@ -31,7 +32,7 @@ export class LayersApi implements LayersApiLike {
   }
 
   public async getLayer(layerName: string, signal?: AbortSignal): Promise<LayerDetail> {
-    const res = await fetch(this.url(`/${encodeURIComponent(layerName)}`), {
+    const res = await fetchWithTimeout(this.url(`/${encodeURIComponent(layerName)}`), {
       signal,
       headers: credentialHeaders(this.credential),
     });

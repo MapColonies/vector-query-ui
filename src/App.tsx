@@ -87,7 +87,7 @@ export default function App() {
     const cswUrl = config.wmts.cswUrl;
     if (!cswUrl) return;
     const ctrl = new AbortController();
-    fetchCswRecords(cswUrl, ctrl.signal)
+    fetchCswRecords(cswUrl, config.wmts, ctrl.signal)
       .then(setRecords)
       .catch((e: unknown) => {
         if (!ctrl.signal.aborted) setRecordsError(e instanceof Error ? e.message : String(e));

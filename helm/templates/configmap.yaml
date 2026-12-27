@@ -7,6 +7,7 @@ metadata:
     {{- include "geo-query-ui.labels" . | nindent 4 }}
 data:
   NODE_ENV: {{ .Values.env.nodeEnv | quote }}
+  APP_REQUEST_TIMEOUT_SECONDS: {{ .Values.env.requestTimeoutSeconds | quote }}
   {{- with .Values.env.api }}
   API_BASE_URL: {{ .baseUrl | quote }}
   API_KEY_HEADER: {{ .apiKeyHeader | quote }}

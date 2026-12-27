@@ -29,6 +29,8 @@ env:
   targetPort: 8080
   protocol: "TCP"
   nodeEnv: "production"
+  # how long the page waits for a service before giving up; 0 waits indefinitely
+  requestTimeoutSeconds: 120
   direct: true
 
   api:

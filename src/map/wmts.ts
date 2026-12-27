@@ -5,6 +5,7 @@ import OSM from 'ol/source/OSM';
 import TileState from 'ol/TileState';
 import type ImageTile from 'ol/ImageTile';
 import type Tile from 'ol/Tile';
+import { fetchWithTimeout } from '../api/http';
 import { credentialHeaders, type WmtsConfig } from '../config';
 
 /** A layer entry as it appears in a capabilities document. */
@@ -25,7 +26,8 @@ function readCapabilities(body: string): Capabilities | null {
   return new WMTSCapabilities().read(body) as Capabilities | null;
 }
 
-function withKey(url: string, cfg: WmtsConfig): string {
+/** The URL with the key in its query string, when it is configured to ride there. */
+export function withKey(url: string, cfg: WmtsConfig): string {
   if (!cfg.apiKey || !cfg.apiKeyParam) return url;
   const sep = url.includes('?') ? '&' : '?';
   return `${url}${sep}${cfg.apiKeyParam}=${encodeURIComponent(cfg.apiKey)}`;
@@ -57,7 +59,7 @@ export interface WmtsDescriptor {
 
 export async function wmtsDescriptor(cfg: WmtsConfig, capabilitiesUrl: string, layer: string): Promise<WmtsDescriptor | null> {
   const headers = cfg.apiKeyParam ? {} : credentialHeaders(cfg);
-  const res = await fetch(withKey(capabilitiesUrl, cfg), { headers });
+  const res = await fetchWithTimeout(withKey(capabilitiesUrl, cfg), { headers });
   if (!res.ok) return null;
   const caps = readCapabilities(await res.text());
   const entry = (caps?.Contents?.Layer ?? []).find((l) => l.Identifier === layer);
@@ -112,7 +114,7 @@ export async function createBaseLayer(cfg: WmtsConfig): Promise<TileLayer | null
 export async function createWmtsLayer(cfg: WmtsConfig, capabilitiesUrl: string, layer: string): Promise<TileLayer> {
   const url = withKey(capabilitiesUrl, cfg);
   const headers = cfg.apiKeyParam ? {} : credentialHeaders(cfg);
-  const res = await fetch(url, { headers });
+  const res = await fetchWithTimeout(url, { headers });
   if (!res.ok) {
     throw new Error(`WMTS capabilities fetch failed (HTTP ${res.status})`);
   }

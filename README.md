@@ -41,7 +41,7 @@ Every key can be set from the environment; the mapping lives in `config/custom-e
 
 | Variable                                                        | Config key              | Meaning                                                      |
 | --------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------ |
-| `API_BASE_URL`                                                  | `api.baseUrl`           | Base URL of the layers metadata API                          |
+| `API_BASE_URL`                                                  | `api.baseUrl`           | Layer-list endpoint of the metadata API, path included       |
 | `WMTS_CAPABILITIES_URL`                                         | `wmts.capabilitiesUrl`  | WMTS `GetCapabilities` URL                                   |
 | `WMTS_LAYER` / `WMTS_MATRIX_SET` / `WMTS_STYLE` / `WMTS_FORMAT` | `wmts.*`                | WMTS layer selection                                         |
 | `WMTS_OSM_FALLBACK`                                             | `wmts.osmFallback`      | Use OpenStreetMap when no WMTS is configured                 |
@@ -53,6 +53,7 @@ Every key can be set from the environment; the mapping lives in `config/custom-e
 | `MAP_CENTER`                                                    | `map.center`            | JSON, e.g. `[3874500,3772800]`                               |
 | `MAP_CUSTOM_PROJECTIONS`                                        | `map.customProjections` | JSON, EPSG code → proj4 definition                           |
 | `UI_TITLE` / `UI_DIRECTION`                                     | `ui.*`                  | App title and layout direction                               |
+| `APP_REQUEST_TIMEOUT_SECONDS`                                   | `requestTimeoutSeconds` | How long to wait for a service (default 120, 0 for no limit) |
 
 The three URLs may be absolute (`https://host/path` — the target must send CORS headers) or same-origin (`/path`, when an ingress serves the app and the service together).
 
@@ -60,7 +61,7 @@ The three URLs may be absolute (`https://host/path` — the target must send COR
 
 | Key                                             | Meaning                                                                                      |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `api.baseUrl`                                   | Base URL of the layers metadata API (`/layers`, `/layers/{name}`)                            |
+| `api.baseUrl`                                   | The layer-list endpoint itself, e.g. `https://host/layers`; details are read from `{baseUrl}/{name}` |
 | `map.projection`                                | View projection (default `EPSG:4326`)                                                        |
 | `map.center`, `map.zoom`                        | Initial view, in map projection units (defaults to the whole world; results zoom themselves) |
 | `map.customProjections`                         | Optional map of EPSG code → proj4 definition, registered on startup                          |

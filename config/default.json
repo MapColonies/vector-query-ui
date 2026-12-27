@@ -54,6 +54,7 @@
       "to": "coordinates"
     }
   },
+  "requestTimeoutSeconds": 120,
   "proxy": {},
   "direct": true
 }
