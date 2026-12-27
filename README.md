@@ -57,7 +57,7 @@ Every key can be set from the environment; the mapping lives in `config/custom-e
 | `HISTORY_VALID_FROM` / `HISTORY_VALID_TO` | `history.*` | Columns bounding a version's validity |
 | `HISTORY_IDENTITY_PROPERTIES` | `history.identityProperties` | JSON, e.g. `["gfid"]` |
 | `MAP_PROJECTION` / `MAP_ZOOM`                                   | `map.*`                 | View projection and initial zoom                             |
-| `MAP_CENTER`                                                    | `map.center`            | JSON, e.g. `[3874500,3772800]`                               |
+| `MAP_CENTER`                                                    | `map.center`            | JSON, e.g. `[0,0]`                                                      |
 | `MAP_CUSTOM_PROJECTIONS`                                        | `map.customProjections` | JSON, EPSG code → proj4 definition                           |
 | `UI_TITLE` / `UI_DIRECTION`                                     | `ui.*`                  | App title and layout direction                               |
 | `APP_REQUEST_TIMEOUT_SECONDS`                                   | `requestTimeoutSeconds` | How long to wait for a service (default 120, 0 for no limit) |
