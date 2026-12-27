@@ -89,6 +89,10 @@
       }
     }
   },
+  "requestTimeoutSeconds": {
+    "__name": "APP_REQUEST_TIMEOUT_SECONDS",
+    "__format": "number"
+  },
   "proxy": {
     "__name": "APP_PROXY",
     "__format": "json"

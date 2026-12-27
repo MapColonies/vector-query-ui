@@ -5,11 +5,12 @@
  * possible values — but every WFS can answer it.
  */
 import { credentialHeaders } from '../config';
+import { fetchWithTimeout } from './http';
 import type { LayersApiLike } from './client';
 import type { LayerDetail, LayerProperty, LayersResponse } from './types';
 
 async function fetchXml(url: string, signal?: AbortSignal, headers?: Record<string, string>): Promise<Document> {
-  const res = await fetch(url, { signal, headers });
+  const res = await fetchWithTimeout(url, { signal, headers });
   if (!res.ok) throw new Error(`WFS metadata request failed (HTTP ${res.status})`);
   const doc = new DOMParser().parseFromString(await res.text(), 'text/xml');
   if (doc.querySelector('parsererror')) {

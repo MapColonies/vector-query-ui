@@ -6,6 +6,9 @@
  * anything to show. Mirrors the request and record shape used by
  * MapColonies/geojson-viewer.
  */
+import { credentialHeaders, type WmtsConfig } from '../config';
+import { withKey } from '../map/wmts';
+import { fetchWithTimeout } from './http';
 
 export interface CswRecord {
   /** productId — stable, and what `wmts.productIds` matches against. */
@@ -73,10 +76,11 @@ function parseRecords(doc: Document): CswRecord[] {
   });
 }
 
-export async function fetchCswRecords(cswUrl: string, signal?: AbortSignal): Promise<CswRecord[]> {
-  const res = await fetch(cswUrl, {
+/** The catalog sits behind the same key as the tiles it lists. */
+export async function fetchCswRecords(cswUrl: string, cfg: WmtsConfig, signal?: AbortSignal): Promise<CswRecord[]> {
+  const res = await fetchWithTimeout(withKey(cswUrl, cfg), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/xml' },
+    headers: { 'Content-Type': 'application/xml', ...(cfg.apiKeyParam ? {} : credentialHeaders(cfg)) },
     body: getRecordsBody(1),
     signal,
   });

@@ -116,6 +116,8 @@ export interface AppConfig {
   /** Upstreams are called directly; keys travel in the page. */
   direct?: boolean;
   history?: HistoryConfig;
+  /** How long to wait for a service before reporting it; 0 waits indefinitely. */
+  requestTimeoutSeconds?: number;
   /**
    * Three-dimensional geometry: the globe behind the 2D/3D toggle, and the
    * per-feature viewer in the panel. Off hides both entirely, and the Cesium

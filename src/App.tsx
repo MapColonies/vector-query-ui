@@ -8,7 +8,7 @@ import { LayersApi, type LayersApiLike } from './api/client';
 import { FallbackLayersApi, WfsMetaApi } from './api/wfsMeta';
 import type { LayerProperty } from './api/types';
 import MapView, { type BaseMapSpec, type DrawMode } from './map/MapView';
-import Map3DView from './map/Map3DView';
+import Map3DView from './map/LazyMap3DView';
 import { fetchCswRecords, type CswRecord } from './api/csw';
 import QueryPanel from './query/QueryPanel';
 import ResultsTable from './components/ResultsTable';
@@ -87,7 +87,7 @@ export default function App() {
     const cswUrl = config.wmts.cswUrl;
     if (!cswUrl) return;
     const ctrl = new AbortController();
-    fetchCswRecords(cswUrl, ctrl.signal)
+    fetchCswRecords(cswUrl, config.wmts, ctrl.signal)
       .then(setRecords)
       .catch((e: unknown) => {
         if (!ctrl.signal.aborted) setRecordsError(e instanceof Error ? e.message : String(e));

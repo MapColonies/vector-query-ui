@@ -231,6 +231,9 @@ function validate(cfg, warn, strict) {
 
   // ui
   requireString('ui.title');
+  const timeout = at('requestTimeoutSeconds');
+  if (timeout !== undefined && !(Number.isFinite(timeout) && timeout >= 0)) errors.push('requestTimeoutSeconds must be 0 or more');
+
   if (!['rtl', 'ltr'].includes(at('ui.direction'))) errors.push('ui.direction must be "rtl" or "ltr"');
 
   if (at('wfs.srsName') && at('map.projection') && at('wfs.srsName') !== at('map.projection')) {
