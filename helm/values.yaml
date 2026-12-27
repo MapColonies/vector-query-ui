@@ -31,7 +31,6 @@ env:
   nodeEnv: "production"
   # how long the page waits for a service before giving up; 0 waits indefinitely
   requestTimeoutSeconds: 120
-  direct: true
 
   api:
     baseUrl: ""

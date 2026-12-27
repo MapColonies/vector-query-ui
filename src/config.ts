@@ -56,8 +56,7 @@ export interface WmtsConfig {
  * An alternative WFS endpoint the user can switch to at runtime. Anything not
  * set here is taken from the base `wfs` config. `apiBaseUrl` names the layers
  * metadata API for this server; without one, metadata is read from the WFS
- * itself (GetCapabilities / DescribeFeatureType). `apiKey` never reaches the
- * page — the config script strips it and holds it at the proxy.
+ * itself (GetCapabilities / DescribeFeatureType).
  */
 export interface WfsServer {
   name: string;
@@ -113,8 +112,6 @@ export interface AppConfig {
   wmts: WmtsConfig;
   wfs: WfsConfig;
   ui: UiConfig;
-  /** Upstreams are called directly; keys travel in the page. */
-  direct?: boolean;
   history?: HistoryConfig;
   /** How long to wait for a service before reporting it; 0 waits indefinitely. */
   requestTimeoutSeconds?: number;
@@ -162,8 +159,8 @@ export function loadConfig(): AppConfig {
 }
 
 /**
- * The key header for an upstream, when one reached the page. Empty unless
- * `direct` is on — otherwise the build strips keys and the proxy adds them.
+ * The key header for an upstream, empty when it has no key. The browser calls
+ * every upstream itself, so keys are part of the page config.
  */
 export function credentialHeaders(source?: { apiKey?: string; apiKeyHeader?: string }): Record<string, string> {
   if (!source?.apiKey) return {};

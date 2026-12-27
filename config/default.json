@@ -55,6 +55,5 @@
     }
   },
   "requestTimeoutSeconds": 120,
-  "proxy": {},
-  "direct": true
+  "proxy": {}
 }

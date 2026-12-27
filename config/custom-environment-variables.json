@@ -96,9 +96,5 @@
   "proxy": {
     "__name": "APP_PROXY",
     "__format": "json"
-  },
-  "direct": {
-    "__name": "APP_DIRECT",
-    "__format": "boolean"
   }
 }
